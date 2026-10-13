@@ -40,6 +40,22 @@ Versiones actuales verificadas en npm: Next.js 16.4, Tailwind CSS 4.3, `@supabas
 - Dominio (ej. `habitatcapital.ec`) y correo transaccional — Fase 4/6.
 - Clave de API de IA — opcional, Fase 5.
 
+### 1.4 Modelo operativo confirmado por HÁBITAT CAPITAL
+
+| Punto | Definición |
+|---|---|
+| Figura societaria | Sociedad por Acciones Simplificada (SAS) con objeto social inmobiliario. |
+| Rol | Contacto, estructuración y gestión entre propietario e inversionista. |
+| Manejo de dinero | **HÁBITAT CAPITAL nunca recibe ni custodia el capital.** El dinero va directamente del inversionista al propietario. |
+| Ingreso | Comisión por gestión (referencia 10 % del valor de la operación). |
+| Representación | A futuro, el inversionista podrá otorgar un **poder** para que HÁBITAT CAPITAL lo represente en la notaría. |
+
+Consecuencias para el diseño de la plataforma:
+
+- No existirán pagos, cuentas, billeteras ni pasarelas para el capital de la operación.
+- La plataforma solo **registra como información** que el desembolso directo ocurrió (fecha, monto declarado, referencia y comprobante cargado), para seguimiento y trazabilidad. No procesa ni verifica el pago.
+- Se agrega el registro de **poderes**: mandante, tipo (especial/general), notaría, fecha de otorgamiento, vigencia, facultades, documento y estado (vigente/revocado/vencido). El sistema avisa cuando un poder está por vencer e impide asociarlo a una operación si está revocado o vencido.
+
 ---
 
 ## 2. Arquitectura propuesta
@@ -121,6 +137,8 @@ Diseño normalizado; detalle completo en la migración SQL de la Fase 1.
 | `investor_interests` | Registro de interés (no vinculante) | N:1 `investors`, `opportunities` |
 | `operations` | Operación en negociación/formalización/concluida | N:1 `case_files` |
 | `operation_parties` | Inversionistas participantes | N:M |
+| `powers_of_attorney` | Poderes otorgados a HÁBITAT CAPITAL: facultades, notaría, vigencia, estado | N:1 `investors` (o `owners`), N:M `operations` |
+| `direct_disbursements` | Registro **informativo** del desembolso directo inversionista → propietario (no procesa pagos) | N:1 `operations` |
 | `commissions` | Valor, %, estados estimada/acordada/facturada/cobrada/anulada | N:1 `operations` |
 | `commission_payments` | Facturas y cobros registrados manualmente | N:1 `commissions` |
 | `tasks` | Tareas, responsable, fecha límite, recordatorio | N:1 `case_files` (opcional) |
@@ -158,7 +176,8 @@ Precios de referencia públicos; confirmar en cada sitio antes de contratar.
 | # | Riesgo | Por qué importa | Medida en v1 |
 |---|---|---|---|
 | L1 | **Calificación como plataforma de financiamiento colaborativo** | La Ley Orgánica de Emprendimiento e Innovación regula las plataformas que conectan promotores de proyectos con inversionistas, bajo control de la Superintendencia de Compañías. Un portal que muestra "oportunidades" a múltiples inversionistas podría encajar en esa figura. | Sin transferencias, sin cuentas, sin rentabilidades prometidas; acceso solo a inversionistas aprobados; avisos de no vinculación. **Validar antes de abrir el portal de inversionistas al público.** |
-| L2 | **Captación ilegal de dinero / intermediación financiera** | El COIP sanciona la captación de recursos del público sin autorización; el Código Orgánico Monetario y Financiero reserva la intermediación a entidades autorizadas. | HÁBITAT CAPITAL no recibe ni custodia fondos de inversionistas en la plataforma. |
+| L2 | **Captación ilegal de dinero / intermediación financiera** | El COIP sanciona la captación de recursos del público sin autorización; el Código Orgánico Monetario y Financiero reserva la intermediación a entidades autorizadas. | **Riesgo reducido** por el modelo confirmado: el dinero va directo del inversionista al propietario y la empresa no lo toca. Mantener esa regla también fuera de la plataforma (nunca recibir el capital en cuentas de la empresa) y reflejarla en contratos y publicidad. |
+| L9 | **Representación mediante poder** | Al actuar como mandatario del inversionista, la empresa asume responsabilidades del mandato (actuar dentro de las facultades, rendir cuentas). Si además cobra comisión sobre la misma operación, conviene revisar posibles conflictos de interés y dejar claro quién paga la comisión. El poder debe limitar expresamente que la empresa **no recibe dinero** en nombre del inversionista. | Registro de poderes con facultades y vigencia; control para no usar poderes vencidos o revocados. Modelos de poder redactados por abogado. |
 | L3 | **Naturaleza de la anticresis** (Código Civil, título "De la anticresis") | Es un contrato real sobre inmueble que debe otorgarse por escritura e inscribirse; tiene reglas propias sobre frutos, intereses y restitución. Varios inversionistas en una sola anticresis o anticresis sobre inmuebles hipotecados plantean preguntas específicas. | La plataforma solo gestiona información; no genera contratos automáticamente. |
 | L4 | **Corretaje inmobiliario** | Cobrar comisión por intermediar operaciones sobre inmuebles puede requerir cumplir normativa de corredores de bienes raíces. | Confirmar habilitaciones de la empresa y su personal. |
 | L5 | **Prevención de lavado de activos (UAFE)** | El sector inmobiliario y sus intermediarios suelen ser sujetos obligados a reportar. | El modelo de datos deja espacio para debida diligencia (KYC) de inversionistas; definir con el oficial de cumplimiento. |
