@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
+/*
+ * Identidad visual HÁBITAT CAPITAL
+ * Azul profundo (solidez), blanco cálido (transparencia), dorado discreto (valor).
+ */
+@theme {
+  --color-navy-950: #06111f;
+  --color-navy-900: #0a1a2f;
+  --color-navy-800: #102542;
+  --color-navy-700: #1a365d;
+  --color-navy-600: #2a4c7b;
+  --color-navy-500: #3f6599;
+  --color-navy-200: #c9d5e6;
+  --color-navy-100: #e5ebf3;
+  --color-navy-50: #f2f5f9;
+
+  --color-gold-700: #7f6235;
+  --color-gold-600: #9c7a45;
+  --color-gold-500: #b8955c;
+  --color-gold-400: #cdb07e;
+  --color-gold-200: #e8d9bd;
+  --color-gold-100: #f5eee1;
+
+  --color-sand-50: #faf8f4;
+  --color-sand-100: #f3efe7;
+  --color-ink: #0f1b2d;
+  --color-muted: #5b6676;
+  --color-line: #e2e5eb;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(10 26 47 / 0.04), 0 4px 16px rgb(10 26 47 / 0.05);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-sand-50);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visible y consistente para navegación con teclado. */
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-gold-200);
+}
+
+/* Línea dorada fina usada como acento de marca. */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
 }

@@ -374,6 +374,16 @@ begin
     left(new.raw_user_meta_data ->> 'phone', 30)
   );
 
+  -- Consentimientos otorgados en el formulario de registro.
+  if coalesce(new.raw_user_meta_data ->> 'privacy_version', '') <> '' then
+    insert into public.consents (user_id, consent_type, policy_version, granted)
+    values
+      (new.id, 'aviso_privacidad', left(new.raw_user_meta_data ->> 'privacy_version', 20), true),
+      (new.id, 'terminos_uso', left(new.raw_user_meta_data ->> 'privacy_version', 20), true),
+      (new.id, 'comunicaciones_comerciales', left(new.raw_user_meta_data ->> 'privacy_version', 20),
+       coalesce((new.raw_user_meta_data ->> 'accepts_marketing')::boolean, false));
+  end if;
+
   return new;
 end;
 $$;

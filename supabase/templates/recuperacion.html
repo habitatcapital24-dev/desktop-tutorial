@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+  <body style="margin:0;background:#faf8f4;font-family:Arial,Helvetica,sans-serif;color:#0f1b2d">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e2e5eb;border-radius:14px">
+          <tr><td style="background:#0a1a2f;border-radius:14px 14px 0 0;padding:22px 28px">
+            <span style="color:#ffffff;font-size:18px;letter-spacing:3px;font-weight:bold">HÁBITAT</span>
+            <span style="color:#cdb07e;font-size:11px;letter-spacing:6px;font-weight:bold;display:block">CAPITAL</span>
+          </td></tr>
+          <tr><td style="padding:28px">
+            <h1 style="font-size:20px;margin:0 0 12px">Restablecer contraseña</h1>
+            <p style="font-size:15px;line-height:1.6;margin:0 0 24px">Recibimos una solicitud para restablecer su contraseña. El enlace vence en una hora.</p>
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/restablecer" style="display:inline-block;background:#0a1a2f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">Crear nueva contraseña</a>
+            <p style="font-size:12px;line-height:1.6;color:#5b6676;margin:24px 0 0">Si usted no lo solicitó, ignore este mensaje: su contraseña no cambiará.</p>
+          </td></tr>
+        </table>
+        <p style="font-size:11px;color:#5b6676;margin-top:16px">HÁBITAT CAPITAL S.A.S. · Ecuador</p>
+      </td></tr>
+    </table>
+  </body>
+</html>

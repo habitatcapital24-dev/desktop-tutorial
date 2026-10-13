@@ -139,6 +139,23 @@ describe.skipIf(!enabled)("Seguridad de la base de datos", () => {
       expect(i.rows[0].status).toBe("perfil_incompleto");
     });
 
+    it("guarda los consentimientos otorgados al registrarse", async () => {
+      const id = await createUser(db, "consiente@correo.test", {
+        kind: "propietario",
+        privacy_version: "2026-10-borrador",
+        accepts_marketing: false,
+      });
+      const { rows } = await db.query(
+        "select consent_type, granted from public.consents where user_id = $1 order by consent_type",
+        [id],
+      );
+      expect(rows).toEqual([
+        { consent_type: "aviso_privacidad", granted: true },
+        { consent_type: "terminos_uso", granted: true },
+        { consent_type: "comunicaciones_comerciales", granted: false },
+      ]);
+    });
+
     it("no se puede dar un rol interno a un propietario", async () => {
       await db.query("begin");
       const err = await pgError(db, () => grantRole(db, u.ownerA, "consulta"));
@@ -480,6 +497,27 @@ describe.skipIf(!enabled)("Seguridad de la base de datos", () => {
         const mine = await db.query("select user_id from public.notifications");
         expect(mine.rows.every((r) => r.user_id === u.ownerB)).toBe(true);
         const err = await pgError(db, () => db.query("select public.notify_user($1, 'x', 'y', '/')", [u.ownerA]));
+        expect(err?.code).toBe("42501");
+      });
+    });
+  });
+
+  describe("Indicadores del panel", () => {
+    it("muestra cada indicador solo con el permiso correspondiente", async () => {
+      const admin = await asUser(db, u.admin, () => db.query("select public.dashboard_metrics() as m"));
+      expect(admin.rows[0].m.cases_total).toBe(2);
+      expect(admin.rows[0].m.investors_approved).toBe(1);
+      expect(admin.rows[0].m.opportunities_published).toBe(1);
+
+      const analyst = await asUser(db, u.analista_documental, () => db.query("select public.dashboard_metrics() as m"));
+      expect(analyst.rows[0].m.cases_total).toBe(2);
+      expect(analyst.rows[0].m.commissions_generated).toBeNull();
+      expect(analyst.rows[0].m.investors_total).toBeNull();
+    });
+
+    it("propietarios e inversionistas no pueden consultar los indicadores", async () => {
+      await asUser(db, u.ownerA, async () => {
+        const err = await pgError(db, () => db.query("select public.dashboard_metrics()"));
         expect(err?.code).toBe("42501");
       });
     });
